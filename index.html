@@ -11,6 +11,11 @@
         BigInt.prototype.toJSON = function () {
             return `${this.toString()}n`
         }
+        // The RPC bridge supplies one ephemeral identity for all of its pages.
+        // With no bridge, a standalone page owns its identity through stop/start.
+        const networkSecretKey = window.__ckbDemoNetworkSecretKey ?? CkbLightClient.randomSecretKey();
+        delete window.__ckbDemoNetworkSecretKey;
+
         window.initWorkers = async () => {
             const testNetConfig = await (await fetch("./dev-config.toml")).text();
             $("#init-button").addClass("loading");
@@ -20,7 +25,7 @@
                 {
                     type: "TestNet",
                     config: testNetConfig,
-                },"0xc1993c60556fe01da6a9c11651638c885d04e7c093f74697bb0233fae0bc2577",
+                }, networkSecretKey,
                 "info"
             );
 
@@ -41,7 +46,7 @@
                     spec: devNetSpec,
                     config: devNetConfig,
 
-                },"0xc1993c60556fe01da6a9c11651638c885d04e7c093f74697bb0233fae0bc2577",
+                }, networkSecretKey,
                 "info"
             );
 
