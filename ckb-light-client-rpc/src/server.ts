@@ -23,7 +23,7 @@ import {JsonRpcIndexerSearchKeyTransaction} from "@ckb-ccc/core/src/client/jsonR
 import {JsonRpcTransformers} from "./transformers";
 import {JsonRpcIndexerSearchKey, JsonRpcTransaction} from "./jsonRpc";
 import {apply} from "@ckb-ccc/core";
-import {BrowserContext} from "playwright-core";
+import {createDemoPageOpener} from "./demo-page";
 
 const app = express();
 const port = 9000;
@@ -31,7 +31,8 @@ const lightClientUrl = 'http://localhost:8000'
 const buttonName = 'Initialize workers'
 const buttonDevName = 'Initialize dev workers'
 
-let browser:Browser, context:BrowserContext, page:Page;
+const openDemoPage = createDemoPageOpener(lightClientUrl);
+let browser: Browser, page: Page;
 
 // @ts-ignore
 BigInt.prototype.toJSON = function () {
@@ -236,9 +237,7 @@ server.addMethod("start", async () => {
 
 server.addMethod("new_client", async () => {
     await page.close()
-    context = await browser.newContext();
-    page = await context.newPage();
-    await page.goto(lightClientUrl); // Adjust URL if needed
+    page = await openDemoPage(browser);
 
     // await page.click('button[name="Initialize workers"]');
     await page.getByRole("button", {
@@ -249,9 +248,7 @@ server.addMethod("new_client", async () => {
 
 server.addMethod("new_dev_client", async () => {
     await page.close()
-    context = await browser.newContext();
-    page = await context.newPage();
-    await page.goto(lightClientUrl); // Adjust URL if needed
+    page = await openDemoPage(browser);
 
     // await page.click('button[name="Initialize workers"]');
     await page.getByRole("button", {
@@ -298,9 +295,7 @@ app.post('/', async (req, res) => {
 // start service
 app.listen(port, async () => {
     browser = await chromium.launch({headless: true}); // Visible browser for debugging
-    context = await browser.newContext();
-    page = await context.newPage();
-    await page.goto(lightClientUrl); // Adjust URL if needed
+    page = await openDemoPage(browser);
 
     // await page.click('button[name="Initialize workers"]');
     await page.getByRole("button", {
